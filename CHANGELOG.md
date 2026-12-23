@@ -1,0 +1,19 @@
+# Changelog
+
+## v3.3.0
+- Professional home page: Argo CD–style status tiles, Grafana-style impact, featured projects, toolkit
+- "Ask Javed" assistant that answers from resume data and hands off to the Hire-me chat
+- Phone layout fixes (no horizontal overflow, iOS-style bottom tab bar, full-screen chat)
+- Release-orbit view moved to Skills (live GitHub release data)
+- GitHub Pages mirror deployed from version tags, GitHub Release per tag, version in footer
+- CORS allow-list on the Vercel API for the Pages origin
+- CI builds both targets on every push and pull request
+
+## v3.2.0
+- Solar-system skills view, smooth scroll-reveal, responsive layout
+
+## v3.1.0
+- Visitor/click tracking, private /stats page, daily 8 PM IST report, Hire-me chat with email
+
+## v3.0.0
+- Rebuilt in React + Vite on Vercel

@@ -1,52 +1,66 @@
-# Portfolio
+# Portfolio · Javed Basha (DevOps Engineer)
 
-<h2 align="center">
-  Portfolio Website<br/>
-  <a href="https://javed-devops.vercel.app/" target="_blank">Javedbasha.tech</a>
-</h2>
-<div align="center">
-<img src="https://github.com/Iam-Javed/Portfolio/assets/106265348/28322d16-c13a-4f06-82b2-f9273a4e9096" alt="me">
+[![ci](https://github.com/Iam-Javed/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/Iam-Javed/Portfolio/actions/workflows/ci.yml)
+[![release-pages](https://github.com/Iam-Javed/Portfolio/actions/workflows/release-pages.yml/badge.svg)](https://github.com/Iam-Javed/Portfolio/actions/workflows/release-pages.yml)
+[![release](https://img.shields.io/github/v/release/Iam-Javed/Portfolio?sort=semver)](https://github.com/Iam-Javed/Portfolio/releases)
 
-</div>
+| | URL |
+|---|---|
+| Production (Vercel) | https://javed-devops.vercel.app |
+| Versioned mirror (GitHub Pages) | https://iam-javed.github.io/Portfolio/ |
 
-<br/>
+A DevOps-styled portfolio: Argo CD–style status tiles, Grafana-style impact panels, a k9s-style project table,
+a GitHub Actions–style pipeline demo, a working terminal, and an "Ask Javed" assistant that answers from my resume data.
 
+## Architecture
 
+```
+                 ┌──────────────────────────────┐
+  browser ──────▶│ Vercel  (javed-devops)       │  React + Vite static site
+                 │  /api/track    click logging │──▶ Vercel Blob (events, messages)
+                 │  /api/contact  Hire-me chat  │──▶ Resend (email to me)
+                 │  /api/stats    private stats │
+                 │  /api/releases GitHub data   │──▶ GitHub API (6 h edge cache)
+                 │  cron 20:00 IST daily report │──▶ Resend
+                 └──────────────▲───────────────┘
+                                │ CORS (only iam-javed.github.io)
+  browser ──────▶ GitHub Pages ─┘  same build, VITE_API_BASE points at Vercel
+```
 
-<h3 align="center">
-    🔹
-    <a href="https://github.com/Iam-Javed/Portfolio/issues">Report Bug</a> &nbsp; &nbsp;
-    🔹
-    <a href="https://github.com/Iam-Javed/Portfolio/issues">Request Feature</a>
-</h3>
+- **Stack:** React 18, Vite 5, Vercel Functions (Node), Vercel Blob, Resend, GitHub Actions, GitHub Pages
+- **Security:** strict CSP, HSTS, no inline scripts, honeypot + rate limit on the contact form, hashed IPs, CORS allow-list, stats behind a token
+- **Same code, two targets:** `src/config.js` reads `VITE_BASE`, `VITE_API_BASE`, `VITE_TARGET`, `VITE_APP_VERSION` at build time
 
-## TL;DR
+## Releases (semantic version tags)
 
-You can fork this repo to modify and make changes of your own. Please give me proper credit by linking back to [Iam-Javed](https://github.com/Iam-Javed/Portfolio). Thanks!
+Every `vX.Y.Z` tag builds the site, deploys it to GitHub Pages and publishes a GitHub Release.
+The version is shown in the site footer and at `/Portfolio/version.json`.
 
-## Built With
+```bash
+npm version 3.4.0 --no-git-tag-version      # bump package.json
+git commit -am "release v3.4.0"
+git tag -a v3.4.0 -m "v3.4.0"
+git push origin main v3.4.0                 # → release-pages workflow
+```
 
-My personal portfolio <a href="https://javedbasha.vercel.app/" target="_blank">Javedbasha.tech</a> which features some of my github projects as well as my resume and technical skills.<br/>
+The workflow refuses to deploy if the tag does not match `package.json`. To redeploy an old version,
+run **Actions → release-pages → Run workflow** with that tag.
 
-This project was built using these technologies.
+## Local development
 
-- HTML5
-- CSS3
-- Javascript
-- VsCode
-- Vercel
+```bash
+npm ci
+npm run dev                                  # http://localhost:5173
+# build exactly like GitHub Pages does:
+VITE_BASE=/Portfolio/ VITE_TARGET=pages VITE_API_BASE=https://javed-devops.vercel.app npm run build
+```
 
-## Features
+## Environment variables (Vercel)
 
-**📖 Multi-Page Layout**
-
-**🎨 Styled with CSS with easy to customize colors**
-
-**📱 Fully Responsive**
-
-
-### Show your support
-
-Give a ⭐ if you like this website!
-
-<a href="https://www.buymeacoffee.com/Javed2541" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-violet.png" alt="Buy Me A Coffee" height= "60px" width= "217px" ></a>
+| Name | Purpose |
+|---|---|
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob store (added automatically) |
+| `STATS_TOKEN` | password for `/stats` |
+| `CRON_SECRET` | protects the daily report cron |
+| `RESEND_API_KEY`, `CONTACT_TO_EMAIL` | email delivery |
+| `EXTRA_ORIGINS` | optional extra CORS origins, comma separated |

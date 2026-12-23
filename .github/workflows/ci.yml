@@ -1,0 +1,32 @@
+# CI: every push and pull request must build for both targets (Vercel and GitHub Pages).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [vercel, pages]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build (${{ matrix.target }})
+        env:
+          VITE_TARGET: ${{ matrix.target }}
+          VITE_BASE: ${{ matrix.target == 'pages' && '/Portfolio/' || '/' }}
+          VITE_API_BASE: ${{ matrix.target == 'pages' && 'https://javed-devops.vercel.app' || '' }}
+        run: npm run build
+      - name: API modules load
+        run: for f in api/*.js; do node -e "import('./$f')" || exit 1; done
