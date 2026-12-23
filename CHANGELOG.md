@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.3.1
+- First GitHub Pages deploy from the Actions workflow (replaces the old branch-based Pages build)
+
 ## v3.3.0
 - Professional home page: Argo CD–style status tiles, Grafana-style impact, featured projects, toolkit
 - "Ask Javed" assistant that answers from resume data and hands off to the Hire-me chat
