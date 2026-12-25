@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.5.0
+- The assistant is called JaskAi everywhere on the site
+- JaskAi speaks only about this portfolio: other topics, private details and questions about its own inside get a fixed reply
+- Contact emails, click logging and the daily 8 pm report are unchanged
+
 ## v3.4.0
 - The assistant is now JaskAi: recruiters can ask by voice or text and get answers from my published profile
 - `profile.txt` is generated from `src/data.js` at build time and is the only source JaskAi may use

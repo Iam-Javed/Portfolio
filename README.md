@@ -10,7 +10,7 @@
 | Versioned mirror (GitHub Pages) | https://iam-javed.github.io/Portfolio/ |
 
 A DevOps-styled portfolio: Argo CD–style status tiles, Grafana-style impact panels, a k9s-style project table,
-a GitHub Actions–style pipeline demo, a working terminal, and JaskAi, an AI assistant that answers questions about me by voice or text.
+a GitHub Actions–style pipeline demo, a working terminal, and JaskAi, which answers questions about me by voice or text and about nothing else.
 
 ## Architecture
 
@@ -37,10 +37,10 @@ Every `vX.Y.Z` tag builds the site, deploys it to GitHub Pages and publishes a G
 The version is shown in the site footer and at `/Portfolio/version.json`.
 
 ```bash
-npm version 3.4.0 --no-git-tag-version      # bump package.json
-git commit -am "release v3.4.0"
-git tag -a v3.4.0 -m "v3.4.0"
-git push origin main v3.4.0                 # → release-pages workflow
+npm version 3.5.0 --no-git-tag-version      # bump package.json
+git commit -am "release v3.5.0"
+git tag -a v3.5.0 -m "v3.5.0"
+git push origin main v3.5.0                 # → release-pages workflow
 ```
 
 The workflow refuses to deploy if the tag does not match `package.json`. To redeploy an old version,

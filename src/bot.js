@@ -1,5 +1,5 @@
 // Built-in answers: matches the question to a topic and answers from data.js. Used for the menu buttons,
-// for hire/pay/availability questions, and whenever JaskAi (the AI assistant, see jaskai.js) is not reachable.
+// for hire/pay/availability questions, and whenever JaskAi (see jaskai.js) is not reachable.
 import { me, experience, skills, projects, certs, repos, metrics } from './data.js';
 
 const allSkills = skills.flatMap((g) => g.items.map((i) => ({ ...i, group: g.group })));
@@ -19,7 +19,7 @@ export const MENU = [
 ];
 
 export const GREETING = {
-  text: `Hi! I'm JaskAi, Javed's AI assistant.\nAsk me about his experience, skills or projects. Tap the mic to speak, or type, like "Has he used Terraform in production?"`,
+  text: `Hi! I'm JaskAi.\nAsk me about Javed's experience, skills or projects. Tap the mic to speak, or type, like "Has he used Terraform in production?"`,
   chips: MENU,
 };
 
@@ -82,5 +82,5 @@ export function answer(raw) {
   if (has(q, ['skill', 'stack', 'tool', 'tech', 'know', 'expert', 'good at', 'devops', 'cloud', 'ci', 'cd', 'pipeline']))
     return { intent: 'skills', text: skills.map((g) => `• ${g.group}: ${g.items.map((i) => i.name).join(', ')}`).join('\n') + '\n\nAsk about any tool, like "Terraform" or "Argo CD".', chips: [{ label: '✦ Open skills', action: 'tab:skills' }, { label: '🚀 Projects', q: 'projects' }] };
 
-  return { intent: 'unknown', text: "I'm a small bot and only know Javed's resume, so I didn't catch that. Try one of these, or send him the question directly.", chips: MENU };
+  return { intent: 'unknown', text: "I only answer questions about Javed and his work. Try one of these, or send him the question directly.", chips: MENU };
 }

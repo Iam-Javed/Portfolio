@@ -1,4 +1,4 @@
-// Connects the chat to JaskAi (github.com/Iam-Javed/voice-answers), which answers only from /profile.txt.
+// Connects the chat to JaskAi (github.com/Iam-Javed/jaskai), which answers only from /profile.txt.
 // If it fails for any reason, the caller falls back to the built-in answers in bot.js.
 import { asset } from './config.js';
 

@@ -120,8 +120,8 @@ export default function App() {
       </footer>
 
       {!chat && (
-        <button className="chat-fab" onClick={() => openBot('floating')} aria-label="Ask questions about Javed">
-          <span className="fab-dot" aria-hidden="true" />💬 <span className="fab-label">Ask me</span>
+        <button className="chat-fab" onClick={() => openBot('floating')} aria-label="Ask JaskAi about Javed">
+          <span className="fab-dot" aria-hidden="true" />💬 <span className="fab-label">Ask JaskAi</span>
         </button>
       )}
       {chat && <HireChat key={chat} startHire={chat === 'hire'} go={go} onClose={() => setChat(null)} />}

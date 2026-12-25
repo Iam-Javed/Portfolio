@@ -50,7 +50,7 @@ export default function Overview({ go, openHire, openBot }) {
           </ul>
           <div className="cta">
             <button className="btn btn-green btn-lg" onClick={() => openHire('hero')}>Hire me</button>
-            <button className="btn btn-lg" onClick={() => openBot('hero')}>💬 Ask assistant</button>
+            <button className="btn btn-lg" onClick={() => openBot('hero')}>💬 Ask JaskAi</button>
             <a className="btn btn-lg btn-ghost" href={me.links.resume} target="_blank" rel="noopener noreferrer" onClick={() => track('resume_click', { from: 'hero' })}>Resume ↗</a>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function Overview({ go, openHire, openBot }) {
         </div>
         <div className="cta">
           <button className="btn btn-green" onClick={() => openHire('band')}>Hire me</button>
-          <button className="btn" onClick={() => openBot('band')}>💬 Ask a question</button>
+          <button className="btn" onClick={() => openBot('band')}>💬 Ask JaskAi</button>
         </div>
       </section>
     </div>

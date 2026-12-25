@@ -153,12 +153,12 @@ export default function HireChat({ onClose, startHire = false, go }) {
   const lastChipIdx = msgs.map((m) => !!m.chips).lastIndexOf(true);
 
   return (
-    <div className="chat" role="dialog" aria-label="Chat with JaskAi, Javed's assistant">
+    <div className="chat" role="dialog" aria-label="Chat with JaskAi about Javed">
       <div className="chat-head">
         <span className="chat-avatar-wrap"><img src={asset('img/javed.webp')} alt="" className="chat-avatar" width="36" height="36" /><i /></span>
         <div>
           <b>JaskAi</b>
-          <span className="small dim">{mode === 'hire' ? 'writing a message to Javed' : "Javed's AI assistant"}</span>
+          <span className="small dim">{mode === 'hire' ? 'writing a message to Javed' : "Answers about Javed's work"}</span>
         </div>
         <button className="chat-close" onClick={onClose} aria-label="Close chat">✕</button>
       </div>
