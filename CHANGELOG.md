@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.5.1
+- Built-in answers (used when the AI is off) follow the same rules: only Javed, and never a skill under an employer that does not list it
+
 ## v3.5.0
 - The assistant is called JaskAi everywhere on the site
 - JaskAi speaks only about this portfolio: other topics, private details and questions about its own inside get a fixed reply
