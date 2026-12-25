@@ -10,7 +10,7 @@
 | Versioned mirror (GitHub Pages) | https://iam-javed.github.io/Portfolio/ |
 
 A DevOps-styled portfolio: Argo CD–style status tiles, Grafana-style impact panels, a k9s-style project table,
-a GitHub Actions–style pipeline demo, a working terminal, and an "Ask Javed" assistant that answers from my resume data.
+a GitHub Actions–style pipeline demo, a working terminal, and JaskAi, an AI assistant that answers questions about me by voice or text.
 
 ## Architecture
 

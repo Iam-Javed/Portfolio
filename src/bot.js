@@ -1,5 +1,5 @@
-// The "Ask Javed" bot. No AI service, no API key: it matches the question to a topic
-// and answers from data.js, so it can never make anything up about me.
+// Built-in answers: matches the question to a topic and answers from data.js. Used for the menu buttons,
+// for hire/pay/availability questions, and whenever JaskAi (the AI assistant, see jaskai.js) is not reachable.
 import { me, experience, skills, projects, certs, repos, metrics } from './data.js';
 
 const allSkills = skills.flatMap((g) => g.items.map((i) => ({ ...i, group: g.group })));
@@ -19,7 +19,7 @@ export const MENU = [
 ];
 
 export const GREETING = {
-  text: `Hi! I'm Javed's assistant 🤖\nI can tell you about his experience, skills, projects and certifications. Tap a topic or type a question, like "does he know Kubernetes?"`,
+  text: `Hi! I'm JaskAi, Javed's AI assistant.\nAsk me about his experience, skills or projects. Tap the mic to speak, or type, like "Has he used Terraform in production?"`,
   chips: MENU,
 };
 
@@ -44,7 +44,7 @@ export function answer(raw) {
   const q = norm(raw).trim();
   if (!q) return null;
 
-  if (has(q, ['hi', 'hello', 'hey', 'help', 'menu'])) return { intent: 'greet', ...GREETING };
+  if (/^(hi|hello|hey|help|menu)( there| javed)?$/.test(q.replace(/[. ]+$/, ''))) return { intent: 'greet', ...GREETING };
 
   if (has(q, ['hire', 'contact', 'email', 'mail', 'message', 'reach', 'call', 'phone', 'interview', 'talk', 'connect']))
     return { intent: 'contact', text: 'Sure. I\'ll take a short message and email it to Javed. He replies within 24 hours.', action: 'hire' };

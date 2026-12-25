@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.4.0
+- The assistant is now JaskAi: recruiters can ask by voice or text and get answers from my published profile
+- `profile.txt` is generated from `src/data.js` at build time and is the only source JaskAi may use
+- The built-in answers stay for menu topics and as a fallback when the AI is not reachable
+- Fixed: "I want to hire him" was answered with a greeting
+- Security headers now allow the microphone and the JaskAi API
+
 ## v3.3.1
 - First GitHub Pages deploy from the Actions workflow (replaces the old branch-based Pages build)
 

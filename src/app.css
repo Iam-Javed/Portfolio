@@ -175,3 +175,13 @@ html, body { overflow-x: clip; max-width: 100%; }
 .app .chat-fab { transition: opacity .3s, transform .3s cubic-bezier(.22, 1, .36, 1); }
 body.hero-visible .app .chat-fab { opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; }
 @media (max-width: 700px) { .hero2 .cta .btn { white-space: nowrap; font-size: 14px; padding: 11px 10px; } }
+
+/* ===== v3.4: JaskAi voice assistant ===== */
+.app .chat-mic { width: 44px; padding: 0; border-radius: 50%; background: linear-gradient(145deg, #8a5cf6, #0a84ff); border: 0; color: #fff; }
+.chat-mic svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.app .chat-mic.on { box-shadow: 0 0 0 calc(3px + var(--lv, 0) * 9px) #7c5cf640; opacity: 1; }
+.chat-mic i { display: flex; gap: 3px; align-items: center; height: 20px; }
+.chat-mic i b { width: 3px; height: 18px; border-radius: 3px; background: #fff; transform: scaleY(calc(.25 + var(--lv, 0) * .75)); transition: transform .12s; }
+.chat-mic i b:nth-child(2) { transform: scaleY(calc(.45 + var(--lv, 0) * .55)); }
+.chat-note { grid-column: 1 / -1; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.app .bubble { white-space: pre-wrap; }

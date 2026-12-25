@@ -1,13 +1,13 @@
 {
   "name": "javed-portfolio",
   "private": true,
-  "version": "3.3.1",
+  "version": "3.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "prebuild": "node scripts/copy-logos.mjs"
+    "prebuild": "node scripts/copy-logos.mjs && node scripts/profile.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "1.6.1",

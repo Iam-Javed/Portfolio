@@ -3,15 +3,17 @@ import { me } from '../data.js';
 import { track } from '../track.js';
 import { answer, GREETING } from '../bot.js';
 import { API, asset } from '../config.js';
+import { askJaskAi, canListen, listen } from '../jaskai.js';
 
 // One chat window, two modes:
-//  - bot:  answers questions about me from data.js (no AI service, nothing invented)
+//  - bot:  JaskAi answers typed or spoken questions from my profile; bot.js covers menu topics and outages
 //  - hire: asks name → email → message, then POSTs to /api/contact, which emails me
 const STEPS = [
   { key: 'name', ask: "Great, I'll pass it to Javed. What's your name?", placeholder: 'Your name', type: 'text', max: 80 },
   { key: 'email', ask: 'Thanks, {name}. Which email should he reply to?', placeholder: 'you@company.com', type: 'email', max: 120 },
   { key: 'message', ask: 'What would you like to tell him? A role, a project, anything.', placeholder: 'A role, a project, a pipeline that keeps breaking…', type: 'textarea', max: 2000 },
 ];
+const LOCAL = new Set(['greet', 'contact', 'salary', 'resume']); // fixed answers, no AI needed
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
 export default function HireChat({ onClose, startHire = false, go }) {
@@ -23,6 +25,11 @@ export default function HireChat({ onClose, startHire = false, go }) {
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [typing, setTyping] = useState(false);
+  const [voice, setVoice] = useState(''); // '' | 'on' | 'writing'
+  const mic = useRef(null);
+  const micBtn = useRef(null);
+  const abort = useRef(null);
+  const talk = useRef([]); // the last few questions and answers, for follow-ups
   const endRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -34,6 +41,8 @@ export default function HireChat({ onClose, startHire = false, go }) {
     document.body.classList.add('chat-open');
     return () => { window.removeEventListener('keydown', esc); document.body.classList.remove('chat-open'); };
   }, [onClose]);
+
+  useEffect(() => () => { mic.current?.cancel(); abort.current?.abort(); }, []);
 
   const botSay = (m, delay = 420) => {
     setTyping(true);
@@ -54,19 +63,49 @@ export default function HireChat({ onClose, startHire = false, go }) {
     if (a.startsWith('tab:')) { go?.(a.slice(4), 'bot'); if (window.innerWidth <= 700) onClose(); }
   };
 
-  const ask = (text) => {
+  const ask = async (text, { menu = false, via = 'text' } = {}) => {
     setMsgs((x) => [...x, { from: 'you', text }]);
-    const a = answer(text);
-    if (!a) return;
-    track('bot_ask', { topic: a.intent });
-    if (a.action === 'hire') { botSay({ text: a.text }); setTimeout(startHireFlow, 500); return; }
-    botSay({ text: a.text, chips: a.chips });
+    const a = answer(text) || { intent: 'unknown', text: 'Sorry, I could not answer that.', chips: GREETING.chips };
+    // short requests like "contact him" go straight to the fixed answer; longer questions get a real one
+    const fixed = menu || (LOCAL.has(a.intent) && text.split(/\s+/).length <= 6);
+    track('bot_ask', { topic: a.intent, via, by: fixed ? 'menu' : 'jaskai' });
+    if (fixed) {
+      if (a.action === 'hire') { botSay({ text: a.text }); setTimeout(startHireFlow, 500); return; }
+      botSay({ text: a.text, chips: a.chips });
+      return;
+    }
+    setTyping(true);
+    const id = Date.now(), ac = new AbortController();
+    abort.current = ac;
+    const slow = setTimeout(() => ac.abort(), 20000);
+    const put = (m) => { setTyping(false); setMsgs((x) => (x.some((y) => y.id === id) ? x.map((y) => (y.id === id ? { ...y, ...m } : y)) : [...x, { from: 'bot', id, ...m }])); };
+    const chips = a.intent === 'unknown' ? [{ label: '✉️ Message Javed', action: 'hire' }, ...GREETING.chips.slice(0, 3)] : a.chips?.length ? a.chips : [{ label: '✉️ Message Javed', action: 'hire' }];
+    try {
+      const reply = await askJaskAi([...talk.current, { role: 'user', content: text.slice(0, 500) }], (t) => put({ text: t }), ac.signal);
+      put({ text: reply, chips });
+      talk.current = [...talk.current, { role: 'user', content: text.slice(0, 500) }, { role: 'assistant', content: reply.slice(0, 1500) }].slice(-6);
+    } catch {
+      track('bot_fallback', { topic: a.intent });
+      put({ text: a.text, chips: a.chips || GREETING.chips });
+    } finally { clearTimeout(slow); abort.current = null; setTyping(false); }
+  };
+
+  const speak = async () => {
+    if (voice === 'on') { mic.current?.stop(); return; }
+    if (voice || typing) return;
+    setError(''); setVoice('on'); navigator.vibrate?.(8);
+    try {
+      mic.current = listen({ onLevel: (v) => micBtn.current?.style.setProperty('--lv', v.toFixed(2)), onWriting: () => setVoice('writing') });
+      const text = await mic.current.text;
+      setVoice('');
+      if (text) ask(text, { via: 'voice' });
+    } catch (e) { setVoice(''); setError(e.message); }
   };
 
   const onChip = (c) => {
-    if (sending) return;
+    if (sending || voice) return;
     if (c.action) { if (c.action === 'hire') setMsgs((x) => [...x, { from: 'you', text: c.label.replace(/^\S+\s/, '') }]); runAction(c.action); }
-    else ask(c.label.replace(/^\S+\s/, ''));
+    else ask(c.label.replace(/^\S+\s/, ''), { menu: true });
   };
 
   const send = async (finalForm) => {
@@ -92,7 +131,7 @@ export default function HireChat({ onClose, startHire = false, go }) {
     e.preventDefault();
     const v = value.trim();
     if (!v) return;
-    if (mode === 'bot') { setValue(''); ask(v); return; }
+    if (mode === 'bot') { if (typing || voice) return; setValue(''); setError(''); ask(v); return; }
     const cur = STEPS[step];
     if (cur.key === 'email' && !emailOk(v)) { setError('That email looks off. Mind checking it?'); return; }
     if (cur.key === 'message' && v.length < 10) { setError('A little more detail, please (10+ characters).'); return; }
@@ -110,16 +149,16 @@ export default function HireChat({ onClose, startHire = false, go }) {
     }
   };
 
-  const cur = mode === 'hire' ? STEPS[step] : { type: 'text', placeholder: 'Ask about skills, projects, availability…', max: 200 };
+  const cur = mode === 'hire' ? STEPS[step] : { type: 'text', placeholder: voice === 'on' ? 'Listening…' : voice ? 'One moment…' : 'Ask about Javed…', max: 500 };
   const lastChipIdx = msgs.map((m) => !!m.chips).lastIndexOf(true);
 
   return (
-    <div className="chat" role="dialog" aria-label="Chat with Javed's assistant">
+    <div className="chat" role="dialog" aria-label="Chat with JaskAi, Javed's assistant">
       <div className="chat-head">
         <span className="chat-avatar-wrap"><img src={asset('img/javed.webp')} alt="" className="chat-avatar" width="36" height="36" /><i /></span>
         <div>
-          <b>Ask Javed</b>
-          <span className="small dim">{mode === 'hire' ? 'writing a message to Javed' : 'assistant · answers from his resume'}</span>
+          <b>JaskAi</b>
+          <span className="small dim">{mode === 'hire' ? 'writing a message to Javed' : "Javed's AI assistant"}</span>
         </div>
         <button className="chat-close" onClick={onClose} aria-label="Close chat">✕</button>
       </div>
@@ -149,7 +188,14 @@ export default function HireChat({ onClose, startHire = false, go }) {
           <input ref={inputRef} type={cur.type} value={value} maxLength={cur.max} placeholder={cur.placeholder}
             onChange={(e) => setValue(e.target.value)} disabled={sending} enterKeyHint="send" />
         )}
-        <button className="btn btn-green" type="submit" disabled={sending || !value.trim()} aria-label="Send">➤</button>
+        {mode === 'bot' && !value.trim() && canListen() ? (
+          <button ref={micBtn} type="button" className={'btn chat-mic ' + voice} onClick={speak} disabled={typing || voice === 'writing'} aria-label={voice === 'on' ? 'Listening, tap to finish' : 'Ask by voice'}>
+            {voice === 'on' ? <i><b /><b /><b /></i> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4" /></svg>}
+          </button>
+        ) : (
+          <button className="btn btn-green" type="submit" disabled={sending || !value.trim()} aria-label="Send">➤</button>
+        )}
+        {mode === 'bot' && <p className="chat-note">AI answers from Javed's profile, so check key details with him. Questions and voice are processed by Groq.</p>}
         {mode === 'hire' && <button type="button" className="linklike small chat-cancel" onClick={() => { setMode('bot'); setError(''); botSay({ text: 'No problem. What else would you like to know?', chips: GREETING.chips }, 200); }}>cancel message</button>}
         {error && <p className="chat-error">{error}</p>}
       </form>
